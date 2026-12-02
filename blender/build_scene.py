@@ -24,6 +24,23 @@ for i in range(25):
         mesh=bpy.data.meshes.new('Racehorse surface');mesh.from_pydata(poses[0],[],[list(p.vertices) for p in ev.polygons]);mesh.update()
     obj.to_mesh_clear()
 
+# The upstream mesh includes a horizontal tail. Retract only its narrow upper
+# tail region so it sits inside the replacement tail instead of creating two tails.
+rest=poses[0]
+tail_root=min(range(len(rest)),key=lambda i:(rest[i]-Vector((0,1.48,2.06))).length_squared)
+tail_weights=[]
+for p in rest:
+    w=max(0,min(1,(p.y-1.48)/.18))*max(0,min(1,(p.z-1.85)/.12))
+    tail_weights.append(w if abs(p.x)<.24 else 0)
+for pose in poses:
+    root=pose[tail_root].copy()
+    for i,w in enumerate(tail_weights):
+        if w:
+            delta=pose[i]-root
+            target=root+Vector((delta.x*.15,delta.y*.025,delta.z*.15))
+            pose[i]=pose[i].lerp(target,w)
+for vertex,co in zip(mesh.vertices,poses[0]):vertex.co=co
+mesh.update()
 poses[-1]=[p.copy() for p in poses[0]]
 assert len({tuple(p[0]) for p in poses[:24]}) > 12, 'Gallop sampling failed'
 bpy.data.objects.remove(source,do_unlink=True)

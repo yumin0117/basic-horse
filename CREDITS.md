@@ -7,7 +7,7 @@ Horse mesh and original gallop: **Mirada**, for **ROME / 3 Dreams of Black**.
 - Upstream Apache-2.0 declaration: https://github.com/dataarts/3-dreams-of-black#readme
 - Unmodified local source: assets/Horse.glb
 
-Modifications: seam welding, subdivision, scaling, baking 24 morph poses, playback retiming, plain materials, dark eyes, animated solid mane/tail clumps, Blender studio preview and React viewer. No fantasy effects, AI-generated textures or reference photo are distributed.
+Modifications: seam welding, subdivision, scaling, baking 24 morph poses, playback retiming, plain materials, dark eyes, animated solid mane/tail clumps with coverage on both neck sides, retracted upstream tail to eliminate duplicate silhouette, Blender studio preview and React viewer. No fantasy effects, AI-generated textures or reference photo are distributed.
 
 Software: React/React DOM (Meta and contributors, MIT), Three.js (authors, MIT; licenses/THREE-MIT.txt), Vite (Evan You and contributors, MIT). Installed distributions retain their license notices.
 

@@ -5,7 +5,7 @@ hairposes=[[] for _ in range(25)]
 SIDES=10
 STEPS=14
 
-def lock(key,kind,index):
+def lock(key,kind,index,side=1):
     base=len(hairposes[0])
     for f in range(25):
         phase=(f%24)/24*math.tau
@@ -15,8 +15,8 @@ def lock(key,kind,index):
             u=j/STEPS
             wave=math.sin(phase+index*.5-u*2)*u*u
             if kind=='mane':
-                # Dense roots along the crest; heavy locks fall over one neck side.
-                center=root+Vector((.035+.20*u+.024*wave,.36*u+.025*wave,-.46*u+.07*math.sin(math.pi*u)))
+                # Overlapping locks fall on BOTH sides of the crest for a complete orbit.
+                center=root+Vector((side*(.025+.23*u+.018*wave),.31*u+.025*wave,-.48*u+.07*math.sin(math.pi*u)))
                 width=.125*(1-.80*u**1.8)
             elif kind=='forelock':
                 center=root+Vector(((index-1)*.065+.035*u,-.37*u,-.32*u+.012*wave))
@@ -42,11 +42,12 @@ def lock(key,kind,index):
     hairfaces.append(tuple(base+k for k in range(SIDES-1,-1,-1)))
     hairfaces.append(tuple(base+STEPS*SIDES+k for k in range(SIDES)))
 
-for n in range(8):lock(f'mane{n}','mane',n)
+for side in (-1,1):
+    for n in range(8):lock(f'mane{n}','mane',n,side)
 for n in range(3):lock('mane0','forelock',n)
 for n in range(5):lock('tail','tail',n)
 ho=meshobj('Sculpted mane and tail clumps',hairposes[0],hairfaces,hairmat)
 for p in ho.data.polygons:p.use_smooth=True
 keys_from_poses(ho,hairposes)
-assert len(hairposes[0])==16*(STEPS+1)*SIDES
+assert len(hairposes[0])==24*(STEPS+1)*SIDES
 assert all((a-b).length<1e-6 for a,b in zip(hairposes[0],hairposes[-1])), 'Hair loop must close'
