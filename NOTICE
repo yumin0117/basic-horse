@@ -1,0 +1,12 @@
+Basic Horse
+Copyright 2026 yumin0117
+
+Contains a modified horse mesh and gallop animation by Mirada,
+from ROME / 3 Dreams of Black, whose upstream repository is published
+under Apache License 2.0. Source distributed through Three.js.
+https://github.com/dataarts/3-dreams-of-black
+https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/Horse.glb
+
+Changes: seam welding, subdivision, scaling, baked morphs, plain materials,
+eyes, animated mane and tail, Blender source and React viewer.
+See CREDITS.md for provenance and software notices.
