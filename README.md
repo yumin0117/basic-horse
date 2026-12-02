@@ -38,6 +38,8 @@ for (const clip of gltf.animations) mixer.clipAction(clip).play();
 mixer.update(deltaSeconds * (0.8 / 0.48));
 ```
 
+The mane and tail use broad, solid overlapping clumps rather than individual hair strands. Their motion is baked into the same looping morph animation.
+
 ## Controls
 
 Drag: orbit. Right-drag: pan. Wheel: zoom. Space: play/pause. R: reset camera.
@@ -61,7 +63,7 @@ This overwrites `Basic_Horse.blend` and `public/assets/horse.glb`. Save manual e
 | `src/App.jsx` | React controls |
 | `src/scene.js` | Loading, rendering, playback and orbit |
 | `blender/build_scene.py` | Reproducible model/project generator |
-| `blender/mane.py` | Baked moving mane/tail geometry |
+| `blender/mane.py` | Baked solid mane/tail clumps |
 
 ## License
 

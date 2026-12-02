@@ -1,26 +1,52 @@
-# Animated natural mane and tail; no external textures or simulation cache.
-# All geometry is baked into morph keys; the .blend needs no frame-change scripts.
-hairverts=[];hairfaces=[];hairposes=[[] for _ in range(25)]
-rng=random.Random(472)
-for n in range(180):
-    tail=n>=90;forelock=n<16;key='tail' if tail else f'mane{n%8}'
-    seed=rng.random()*20;length=rng.uniform(1.1,1.7) if tail else rng.uniform(.35,.8);spread=rng.uniform(-.20,.20)
-    base=len(hairposes[0]);radius=rng.uniform(.003,.009)
+# Broad, overlapping sculpted locks. No individual hair strands or texture cards.
+# Baked morph poses keep every lock attached through the complete gallop.
+hairfaces=[]
+hairposes=[[] for _ in range(25)]
+SIDES=10
+STEPS=14
+
+def lock(key,kind,index):
+    base=len(hairposes[0])
     for f in range(25):
-        root=poses[f][anchors[key]];coords=[]
-        for j in range(13):
-            u=j/12;t=f/24*math.tau
-            x=root.x+spread*(.3+u*.8)+math.sin(seed+u*7-t*2)*.06*u
-            y=root.y+length*u
-            z=root.z+.12*math.sin(u*math.pi)-(.85 if tail else .35)*u*u+math.cos(seed+u*10-t*3)*.07*u
-            if forelock:
-                y=root.y-.60*u;z=root.z-.65*u;x=root.x+spread*.5+math.sin(u*4+seed)*.05*u
-            r=radius*(1-u)**.9+.00015
-            for k in range(3):
-                a=k*math.tau/3;coords.append((x+math.cos(a)*r,y,z+math.sin(a)*r))
-        hairposes[f].extend(coords)
-    for j in range(12):
-        for k in range(3):hairfaces.append((base+j*3+k,base+j*3+(k+1)%3,base+(j+1)*3+(k+1)%3,base+(j+1)*3+k))
-ho=meshobj('Flowing black mane and tail',hairposes[0],hairfaces,hairmat)
+        phase=(f%24)/24*math.tau
+        root=poses[f][anchors[key]]
+        centers=[];widths=[]
+        for j in range(STEPS+1):
+            u=j/STEPS
+            wave=math.sin(phase+index*.5-u*2)*u*u
+            if kind=='mane':
+                # Dense roots along the crest; heavy locks fall over one neck side.
+                center=root+Vector((.035+.20*u+.024*wave,.36*u+.025*wave,-.46*u+.07*math.sin(math.pi*u)))
+                width=.125*(1-.80*u**1.8)
+            elif kind=='forelock':
+                center=root+Vector(((index-1)*.065+.035*u,-.37*u,-.32*u+.012*wave))
+                width=.09*(1-.88*u**1.5)
+            else:
+                spread=(index-2)*.052
+                center=root+Vector((spread*(.3+u)+.045*wave,.65*u+.03*wave,-1.05*u*u+.07*math.sin(math.pi*u)))
+                width=.105*(.75+.5*math.sin(math.pi*u))*(1-.88*u**3)
+            centers.append(center);widths.append(width)
+        for j,center in enumerate(centers):
+            tangent=(centers[min(j+1,STEPS)]-centers[max(0,j-1)]).normalized()
+            axis=tangent.cross(Vector((1,0,0))).normalized()
+            other=tangent.cross(axis).normalized()
+            u=j/STEPS
+            # Closed rounded root and pointed tip, with substantial volume in between.
+            cap=.16 if j in (0,STEPS) else 1
+            for k in range(SIDES):
+                a=k*math.tau/SIDES
+                hairposes[f].append(center+axis*math.cos(a)*widths[j]*cap+other*math.sin(a)*widths[j]*.5*cap)
+    for j in range(STEPS):
+        for k in range(SIDES):
+            hairfaces.append((base+j*SIDES+k,base+j*SIDES+(k+1)%SIDES,base+(j+1)*SIDES+(k+1)%SIDES,base+(j+1)*SIDES+k))
+    hairfaces.append(tuple(base+k for k in range(SIDES-1,-1,-1)))
+    hairfaces.append(tuple(base+STEPS*SIDES+k for k in range(SIDES)))
+
+for n in range(8):lock(f'mane{n}','mane',n)
+for n in range(3):lock('mane0','forelock',n)
+for n in range(5):lock('tail','tail',n)
+ho=meshobj('Sculpted mane and tail clumps',hairposes[0],hairfaces,hairmat)
 for p in ho.data.polygons:p.use_smooth=True
 keys_from_poses(ho,hairposes)
+assert len(hairposes[0])==16*(STEPS+1)*SIDES
+assert all((a-b).length<1e-6 for a,b in zip(hairposes[0],hairposes[-1])), 'Hair loop must close'
